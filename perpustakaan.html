@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📚 Sistem Perpustakaan - Scan Buku</title>
+
+  <!-- Gaya CSS -->
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: #f3f3f3;
+      color: #333;
+    }
+
+    header {
+      background-color: #1e88e5;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    main {
+      padding: 1.5rem;
+      max-width: 800px;
+      margin: auto;
+    }
+
+    .scanner {
+      text-align: center;
+      background: white;
+      padding: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    video {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 10px;
+      margin: 1rem 0;
+    }
+
+    .data-buku {
+      margin-top: 2rem;
+      background: white;
+      padding: 1rem;
+      border-radius: 10px;
+    }
+
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    li {
+      background: #e3f2fd;
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 6px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      margin-top: 2rem;
+      background: #1976d2;
+      color: white;
+    }
+
+    button {
+      background-color: #1976d2;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0d47a1;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>📚 Sistem Perpustakaan</h1>
+  </header>
+
+  <main>
+    <section class="scanner">
+      <h2>Scan Barcode Buku</h2>
+      <video id="preview"></video>
+      <p id="scan-result">Hasil Scan: <span>-</span></p>
+      <button id="btn-start">Mulai Scan</button>
+      <button id="btn-stop">Hentikan Scan</button>
+    </section>
+
+    <section class="data-buku">
+      <h2>Data Buku Terpindai</h2>
+      <ul id="daftar-buku"></ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Perpustakaan Digital</p>
+  </footer>
+
+  <!-- Library ZXing (untuk membaca barcode / QR code) -->
+  <script src="https://unpkg.com/@zxing/library@latest"></script>
+
+  <!-- Script JS -->
+  <script>
+    const codeReader = new ZXing.BrowserMultiFormatReader();
+    const videoElement = document.getElementById('preview');
+    const resultText = document.querySelector('#scan-result span');
+    const daftarBuku = document.getElementById('daftar-buku');
+    const btnStart = document.getElementById('btn-start');
+    const btnStop = document.getElementById('btn-stop');
+    let currentStream = null;
+
+    async function startScanner() {
+      try {
+        const devices = await ZXing.BrowserMultiFormatReader.listVideoInputDevices();
+
+        if (devices.length === 0) {
+          alert('Kamera tidak ditemukan!');
+          return;
+        }
+
+        // Gunakan kamera belakang jika tersedia
+        const selectedDeviceId = devices[devices.length - 1].deviceId;
+
+        currentStream = await codeReader.decodeFromVideoDevice(selectedDeviceId, videoElement, (result, err) => {
+          if (result) {
+            const kode = result.getText();
+            resultText.textContent = kode;
+
+            // Tambahkan hasil ke daftar buku
+            const li = document.createElement('li');
+            li.textContent = `Kode Buku: ${kode}`;
+            daftarBuku.appendChild(li);
+          }
+        });
+      } catch (error) {
+        console.error(error);
+        alert('Gagal memulai kamera');
+      }
+    }
+
+    function stopScanner() {
+      codeReader.reset();
+      resultText.textContent = "-";
+      videoElement.srcObject = null;
+    }
+
+    btnStart.addEventListener('click', startScanner);
+    btnStop.addEventListener('click', stopScanner);
+  </script>
+</body>
+</html>
